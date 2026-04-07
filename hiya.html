@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Magical Birthday Wish for Hiya - 8th Celebration</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background: #0a0f2a;
+    }
+
+    /* Pages */
+    .page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 1s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      will-change: transform, opacity;
+      z-index: 10;
+    }
+
+    #page1 {
+      background: radial-gradient(ellipse at center, #0b1120 0%, #020617 100%);
+      z-index: 20;
+    }
+
+    /* PAGE 2 - EXTRA BRIGHT & VIBRANT */
+    #page2 {
+      background: linear-gradient(135deg, #FFE6F0 0%, #FFD6E8 25%, #FFF0C4 50%, #FFE0F0 75%, #FFD4E4 100%);
+      background-attachment: fixed;
+      z-index: 10;
+      opacity: 0;
+      transform: scale(1.1);
+      pointer-events: none;
+      overflow-y: auto;
+      position: relative;
+    }
+    
+    /* Brightness overlay for extra glow */
+    #page2::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 40%, rgba(255,240,200,0.5) 0%, rgba(255,200,220,0.3) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Page 1 Content */
+    .entry-content {
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .glow-text {
+      font-family: 'Dancing Script', cursive;
+      font-size: 5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFDEE9, #FFB5A7, #FFD700);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 30px rgba(255, 200, 200, 0.8);
+      animation: textPulse 2s infinite alternate;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes textPulse {
+      0% { text-shadow: 0 0 15px rgba(255,160,160,0.6); }
+      100% { text-shadow: 0 0 50px rgba(255,80,80,0.9); }
+    }
+
+    .cake-container {
+      margin: 2rem auto;
+      position: relative;
+      cursor: pointer;
+      display: inline-block;
+      filter: drop-shadow(0 15px 25px rgba(0,0,0,0.4));
+      transition: transform 0.2s;
+    }
+
+    .cake-container:active {
+      transform: scale(0.97);
+    }
+
+    .instruction {
+      margin-top: 2rem;
+      font-size: 1.3rem;
+      color: #ffddcc;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+      display: inline-block;
+      padding: 10px 28px;
+      border-radius: 50px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    /* Candle Flame Animation */
+    .flame {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 45px;
+      background: radial-gradient(circle, #ffaa33, #ff6600);
+      border-radius: 50% 50% 30% 30%;
+      box-shadow: 0 0 20px orange, 0 0 8px red;
+      animation: flickerGlow 0.1s infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes flickerGlow {
+      0% { transform: translateX(-50%) scaleY(1) scaleX(1); opacity: 1; box-shadow: 0 0 15px orange; }
+      100% { transform: translateX(-50%) scaleY(0.8) scaleX(1.15); opacity: 0.9; box-shadow: 0 0 30px #ff8800; }
+    }
+
+    /* Smoke Animation */
+    .smoke {
+      position: absolute;
+      top: -50px;
+      left: 50%;
+      width: 40px;
+      height: 40px;
+      background: radial-gradient(circle, #aaa, #ddd);
+      border-radius: 50%;
+      filter: blur(18px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-50%) scale(0.3);
+      transition: all 0.8s cubic-bezier(0.2, 1.2, 0.3, 1);
+    }
+
+    /* Candle blow complete animation */
+    .flame.blow-out {
+      animation: blowOut 0.3s forwards !important;
+    }
+
+    @keyframes blowOut {
+      0% { opacity: 1; transform: translateX(-50%) scale(1); }
+      100% { opacity: 0; transform: translateX(-50%) scale(0); box-shadow: none; }
+    }
+
+    /* Page 2 Elements - Bright & Vibrant */
+    .surprise-container {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+      z-index: 10;
+    }
+
+    /* Bigger Slideshow with bright styling */
+    .slideshow-box {
+      background: rgba(255,255,245,0.9);
+      backdrop-filter: blur(20px);
+      border-radius: 50px;
+      padding: 20px;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.2), 0 0 0 3px rgba(255,215,0,0.6), 0 0 0 8px rgba(255,255,200,0.4);
+      width: 550px;
+      max-width: 90vw;
+      margin: 20px auto;
+      border: 2px solid rgba(255,215,0,0.8);
+    }
+
+    .slideshow-img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      border-radius: 40px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      transition: transform 0.4s;
+      animation: imageBlinkZoom 0.6s ease-out;
+    }
+
+    @keyframes imageBlinkZoom {
+      0% { opacity: 0.3; transform: scale(0.92); filter: brightness(0.8); }
+      50% { opacity: 1; transform: scale(1.02); filter: brightness(1.15); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+
+    /* Typing Area - Bright */
+    .typing-area {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      border-radius: 80px;
+      padding: 18px 40px;
+      margin: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #c2185b;
+      text-align: center;
+      min-width: 300px;
+      font-family: 'Poppins', monospace;
+      letter-spacing: 1px;
+      border: 2px solid #ff69b4;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      text-shadow: 0 1px 1px white;
+    }
+
+    .final-bless {
+      font-family: 'Dancing Script', cursive;
+      font-size: 3.2rem;
+      background: linear-gradient(120deg, #FF1493, #FF8C00, #FFD700);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: gentleFloat 3s infinite ease-in-out;
+      margin: 30px 0 20px;
+      text-shadow: 0 0 30px rgba(255,215,0,0.5);
+      font-weight: bold;
+    }
+
+    @keyframes gentleFloat {
+      0% { transform: translateY(0px); text-shadow: 0 0 20px gold; }
+      50% { transform: translateY(-15px); text-shadow: 0 0 40px #ff69b4; }
+      100% { transform: translateY(0px); text-shadow: 0 0 20px gold; }
+    }
+
+    /* Buttons */
+    .replay-btn {
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      padding: 12px 32px;
+      border-radius: 60px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 20px;
+      transition: 0.3s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .replay-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    }
+
+    /* Popup */
+    .popup-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      background: linear-gradient(135deg, #fff5f0, #ffe4e1);
+      backdrop-filter: blur(20px);
+      border-radius: 60px;
+      padding: 35px 45px;
+      text-align: center;
+      z-index: 200;
+      box-shadow: 0 40px 60px rgba(0,0,0,0.4);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+      pointer-events: none;
+      font-weight: bold;
+      font-size: 2rem;
+      color: #c43a5e;
+      border: 3px solid #ffb7c5;
+      font-family: 'Dancing Script', cursive;
+    }
+
+    .popup-message.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .close-popup {
+      background: #ff9a9e;
+      border: none;
+      margin-top: 25px;
+      padding: 10px 30px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .close-popup:hover {
+      background: #ff6b6b;
+      transform: scale(1.05);
+    }
+
+    /* Music Toggle - bright style */
+    .music-toggle {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(12px);
+      padding: 14px;
+      border-radius: 60px;
+      color: #ff1493;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 300;
+      border: 2px solid #ff69b4;
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      transition: 0.2s;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.08);
+      background: white;
+    }
+
+    /* Floating Balloons - bright colors */
+    .balloon {
+      position: absolute;
+      bottom: -120px;
+      width: 60px;
+      height: 80px;
+      background-size: contain;
+      animation: floatUp linear infinite;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 8px rgba(0,0,0,0.15));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.95; }
+      100% { transform: translateY(-120vh) rotate(12deg); opacity: 0.2; }
+    }
+
+    /* Sparkle trail */
+    .sparkle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle, gold, #ff69b4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      filter: blur(1px);
+      animation: fadeOutSparkle 0.7s forwards;
+    }
+
+    @keyframes fadeOutSparkle {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(2.5); }
+    }
+
+    /* Additional floating hearts for extra brightness */
+    .floating-heart {
+      position: absolute;
+      font-size: 1.8rem;
+      pointer-events: none;
+      animation: heartFloatBright 8s linear infinite;
+      z-index: 3;
+      opacity: 0.7;
+    }
+
+    @keyframes heartFloatBright {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (max-width: 700px) {
+      .glow-text { font-size: 2.8rem; }
+      .final-bless { font-size: 2rem; }
+      .popup-message { font-size: 1.4rem; padding: 25px 30px; width: 85%; }
+      .slideshow-img { height: 300px; }
+      .typing-area { font-size: 1.1rem; padding: 12px 25px; min-width: 250px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page 1: Magical Entry -->
+<div id="page1" class="page">
+  <div class="entry-content">
+    <div class="glow-text">Happy Birthday Hiya ❤️</div>
+    <div class="cake-container" id="cakeTrigger">
+      <!-- Beautiful realistic cake SVG -->
+      <svg width="220" height="180" viewBox="0 0 240 200" style="filter: drop-shadow(0 10px 20px rgba(0,0,0,0.4));">
+        <rect x="35" y="110" width="170" height="60" rx="15" fill="#FADADD" stroke="#e8a0a4" stroke-width="2.5" />
+        <rect x="32" y="104" width="176" height="18" rx="10" fill="#FFC0CB" />
+        <rect x="65" y="70" width="110" height="42" rx="12" fill="#FFB7C5" stroke="#e6919e" stroke-width="2"/>
+        <rect x="62" y="66" width="116" height="12" rx="8" fill="#FF99AC" />
+        <rect x="114" y="20" width="14" height="52" fill="#FFE0B5" rx="5" />
+        <rect x="111" y="18" width="20" height="9" fill="#FFB347" rx="3" />
+        <circle cx="85" cy="128" r="5" fill="#FF6F91" />
+        <circle cx="155" cy="132" r="5" fill="#FF6F91" />
+        <circle cx="120" cy="138" r="4.5" fill="#FF8DA1" />
+        <circle cx="180" cy="126" r="4" fill="#FFB347" />
+        <circle cx="55" cy="125" r="4" fill="#FFB347" />
+      </svg>
+      <div class="flame" id="candleFlame"></div>
+      <div class="smoke" id="smokeEffect"></div>
+    </div>
+    <div class="instruction">✨ Touch the candle to blow 🕯️ ✨</div>
+  </div>
+</div>
+
+<!-- Page 2: Celebration - Bright & Vibrant -->
+<div id="page2" class="page">
+  <div class="surprise-container">
+    <div class="slideshow-box">
+      <img id="slideshowImg" class="slideshow-img" src="https://picsum.photos/id/20/600/500" alt="Memory">
+    </div>
+    <div class="typing-area" id="typingMessage"></div>
+    <div class="final-bless">May God Bless You 💖</div>
+    <button class="replay-btn" id="replayBtn">🔁 Replay Memories</button>
+  </div>
+  <button class="music-toggle" id="musicToggleBtn">🔇</button>
+</div>
+
+<!-- Hidden Popup -->
+<div id="specialPopup" class="popup-message">
+  You are very special to me Hiya 💖<br />
+  <button class="close-popup" id="closePopupBtn">Close ✨</button>
+</div>
+
+<script>
+  // DOM Elements
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  const candle = document.getElementById('candleFlame');
+  const cakeDiv = document.getElementById('cakeTrigger');
+  const smokeDiv = document.getElementById('smokeEffect');
+  const typingDiv = document.getElementById('typingMessage');
+  const slideshowImg = document.getElementById('slideshowImg');
+  const replayBtn = document.getElementById('replayBtn');
+  const musicToggle = document.getElementById('musicToggleBtn');
+  const popupDiv = document.getElementById('specialPopup');
+  const closePopupBtn = document.getElementById('closePopupBtn');
+
+  // ---------- AUDIO: Blow sound & Background Music ----------
+  function playBlowSound() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const gainNode = audioCtx.createGain();
+      gainNode.connect(audioCtx.destination);
+      gainNode.gain.value = 0.2;
+      const duration = 0.5;
+      const bufferSize = 4096;
+      const noiseNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+      noiseNode.onaudioprocess = function(e) {
+        const output = e.outputBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() - 0.5) * 0.9;
+        }
+      };
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 1000;
+      noiseNode.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      setTimeout(() => {
+        noiseNode.disconnect();
+        filter.disconnect();
+        gainNode.disconnect();
+        audioCtx.close();
+      }, duration * 1000);
+      audioCtx.resume();
+    } catch(e) { console.log("audio not supported"); }
+  }
+
+  // Background Music - Using a reliable online birthday song
+  // You can replace the URL with your own song file (e.g., 'Dil Ye Hawa Me Udne Lage.mp3')
+  let bgMusic = null;
+  let musicPlaying = false;
+  
+  function initAndPlayMusic() {
+    // Try to use a beautiful birthday song from reliable source
+    // For local file: replace with your audio file name like 'Dil Ye Hawa Me Udne Lage.mp3'
+    // Make sure the file is in the same folder as this HTML file
+    bgMusic = new Audio();
+    bgMusic.loop = true;
+    bgMusic.volume = 0.4;
+    
+    // First try to load local song if exists (you can put your song file in same directory)
+    // Using multiple fallback options for reliable playback
+    const songUrls = [
+      './Dil Ye Hawa Me Udne Lage.mp3',  // Local file - you can add your song here
+      'https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8f7b3c0.mp3?filename=happy-birthday-8-version-123456.mp3',
+      'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+    ];
+    
+    let currentIndex = 0;
+    
+    function tryLoadSong() {
+      if (currentIndex >= songUrls.length) {
+        console.log("Could not load any song");
+        return;
+      }
+      bgMusic.src = songUrls[currentIndex];
+      bgMusic.load();
+      
+      bgMusic.addEventListener('canplaythrough', function onCanPlay() {
+        bgMusic.removeEventListener('canplaythrough', onCanPlay);
+        // Auto-play music
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            musicPlaying = true;
+            musicToggle.innerHTML = "🔊";
+          }).catch(() => {
+            musicPlaying = false;
+            musicToggle.innerHTML = "🔇";
+          });
+        }
+      });
+      
+      bgMusic.addEventListener('error', function() {
+        currentIndex++;
+        tryLoadSong();
+      });
+    }
+    
+    tryLoadSong();
+  }
+  
+  function toggleMusic() {
+    if (!bgMusic || !bgMusic.src) {
+      initAndPlayMusic();
+      return;
+    }
+    if (musicPlaying) {
+      bgMusic.pause();
+      musicPlaying = false;
+      musicToggle.innerHTML = "🔇";
+    } else {
+      bgMusic.play().then(() => {
+        musicPlaying = true;
+        musicToggle.innerHTML = "🔊";
+      }).catch(e => {
+        alert("Please tap the button again to play music 💖");
+      });
+    }
+  }
+  
+  musicToggle.addEventListener('click', toggleMusic);
+
+  // Confetti Blast - extra colorful
+  function confettiBlast() {
+    canvasConfetti({ particleCount: 220, spread: 110, origin: { y: 0.6 }, startVelocity: 22, colors: ['#ff66b2', '#ffcc88', '#ff99cc', '#ffd700', '#ff69b4'] });
+    setTimeout(() => {
+      canvasConfetti({ particleCount: 140, spread: 140, origin: { y: 0.4, x: 0.2 }, startVelocity: 20 });
+      canvasConfetti({ particleCount: 140, spread: 140, origin: { y: 0.5, x: 0.8 }, startVelocity: 20 });
+    }, 200);
+  }
+
+  // Floating Balloons - bright
+  let balloonInterval;
+  function startBalloons() {
+    if (balloonInterval) clearInterval(balloonInterval);
+    balloonInterval = setInterval(() => {
+      const balloon = document.createElement('div');
+      balloon.classList.add('balloon');
+      const brightColors = ['#FF69B4', '#FFB347', '#87CEEB', '#FFD700', '#FF6B6B', '#DDA0DD', '#98FB98'];
+      const color = brightColors[Math.floor(Math.random() * brightColors.length)];
+      balloon.style.backgroundColor = color;
+      balloon.style.borderRadius = '50% 50% 50% 50%';
+      balloon.style.width = '55px';
+      balloon.style.height = '70px';
+      balloon.style.background = `radial-gradient(circle at 30% 35%, ${color}, ${color}cc)`;
+      balloon.style.boxShadow = 'inset -5px -3px 0px rgba(0,0,0,0.1)';
+      balloon.style.position = 'absolute';
+      balloon.style.bottom = '-100px';
+      balloon.style.left = Math.random() * 100 + '%';
+      balloon.style.animationDuration = 6 + Math.random() * 7 + 's';
+      balloon.style.opacity = '0.9';
+      document.getElementById('page2').appendChild(balloon);
+      setTimeout(() => balloon.remove(), 14000);
+    }, 1000);
+  }
+
+  // Floating hearts for extra brightness
+  let heartsInterval;
+  function startFloatingHearts() {
+    if (heartsInterval) clearInterval(heartsInterval);
+    heartsInterval = setInterval(() => {
+      const heart = document.createElement('div');
+      heart.classList.add('floating-heart');
+      heart.innerHTML = ['❤️', '💖', '💕', '🌸', '✨', '🎈', '💗'][Math.floor(Math.random() * 7)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDuration = 7 + Math.random() * 5 + 's';
+      heart.style.fontSize = 1.5 + Math.random() * 1.5 + 'rem';
+      document.getElementById('page2').appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }, 800);
+  }
+
+  // Photo Slideshow (Larger Images) - Using working placeholder images
+  const imageList = [
+    "img1.jpg",
+    "img2.jpg",
+    "img3.jpg",
+    "img4.jpg"
+  ];
+  let slideIndex = 0;
+  let slideshowInterval;
+  function startSlideshow() {
+    if (slideshowInterval) clearInterval(slideshowInterval);
+    slideIndex = 0;
+    updateSlideImage();
+    slideshowInterval = setInterval(() => {
+      slideIndex = (slideIndex + 1) % imageList.length;
+      updateSlideImage();
+    }, 2800);
+  }
+  function updateSlideImage() {
+    slideshowImg.style.animation = 'none';
+    slideshowImg.offsetHeight;
+    slideshowImg.src = imageList[slideIndex];
+    slideshowImg.style.animation = 'imageBlinkZoom 0.6s ease-out';
+  }
+  function restartSlideshow() {
+    startSlideshow();
+    resetTypingEffect();
+  }
+
+  // Typing Love Message
+  const loveMessages = [
+    "You make my life more beautiful 💕",
+    "Stay happy always 😊"
+  ];
+  let typingIntervalRef = null;
+  let currentMsgIndex = 0;
+  let charIndex = 0;
+  function resetTypingEffect() {
+    if (typingIntervalRef) clearTimeout(typingIntervalRef);
+    typingDiv.innerHTML = '';
+    currentMsgIndex = 0;
+    charIndex = 0;
+    typeNextLetter();
+  }
+  function typeNextLetter() {
+    if (currentMsgIndex >= loveMessages.length) {
+      setTimeout(() => {
+        if (document.getElementById('page2').style.opacity !== '0') {
+          resetTypingEffect();
+        }
+      }, 4000);
+      return;
+    }
+    const fullMsg = loveMessages[currentMsgIndex];
+    if (charIndex <= fullMsg.length) {
+      typingDiv.innerHTML = fullMsg.substring(0, charIndex);
+      charIndex++;
+      typingIntervalRef = setTimeout(typeNextLetter, 80);
+    } else {
+      currentMsgIndex++;
+      charIndex = 0;
+      typingIntervalRef = setTimeout(typeNextLetter, 1500);
+    }
+  }
+
+  // Hidden Popup after 5 sec
+  let popupTimeout;
+  function schedulePopup() {
+    if (popupTimeout) clearTimeout(popupTimeout);
+    popupTimeout = setTimeout(() => {
+      popupDiv.classList.add('show');
+    }, 5000);
+  }
+  closePopupBtn.addEventListener('click', () => {
+    popupDiv.classList.remove('show');
+  });
+
+  // Click Surprise: Hearts/Emojis
+  function createClickSurprise(e) {
+    const x = e.clientX;
+    const y = e.clientY;
+    for (let i = 0; i < 16; i++) {
+      const emoji = document.createElement('div');
+      const icons = ['❤️', '💖', '🌸', '✨', '💕', '🎈', '🥳', '🎉', '💗', '⭐'];
+      emoji.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+      emoji.style.position = 'fixed';
+      emoji.style.left = x + (Math.random() - 0.5) * 70 + 'px';
+      emoji.style.top = y + (Math.random() - 0.5) * 70 + 'px';
+      emoji.style.fontSize = '2.2rem';
+      emoji.style.pointerEvents = 'none';
+      emoji.style.zIndex = '9999';
+      emoji.style.opacity = '1';
+      emoji.style.transition = 'transform 0.6s ease-out, opacity 0.8s';
+      emoji.style.transform = 'scale(0.6)';
+      document.body.appendChild(emoji);
+      requestAnimationFrame(() => {
+        emoji.style.transform = `translate(${(Math.random() - 0.5) * 110}px, ${-100 + Math.random() * 80}px) scale(1.4)`;
+        emoji.style.opacity = '0';
+      });
+      setTimeout(() => emoji.remove(), 800);
+    }
+  }
+
+  // Trailing Sparkles
+  document.addEventListener('mousemove', (e) => {
+    const spark = document.createElement('div');
+    spark.classList.add('sparkle');
+    spark.style.left = e.clientX - 4 + 'px';
+    spark.style.top = e.clientY - 4 + 'px';
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 550);
+  });
+
+  // ---------- CANDLE BLOW + SMOOTH TRANSITION (NO DARK EFFECT) ----------
+  let transitionLock = false;
+  cakeDiv.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (transitionLock) return;
+    transitionLock = true;
+
+    // Play blow sound
+    playBlowSound();
+    
+    // Candle blow animation
+    candle.classList.add('blow-out');
+    
+    // Smoke effect
+    smokeDiv.style.opacity = '0.95';
+    smokeDiv.style.transform = 'translateX(-50%) scale(4)';
+    
+    // Direct transition to page2 (smooth zoom+fade)
+    setTimeout(() => {
+      page1.style.transform = 'scale(0.95)';
+      page1.style.opacity = '0';
+      page2.style.opacity = '1';
+      page2.style.transform = 'scale(1)';
+      page2.style.pointerEvents = 'auto';
+      
+      // Start all celebrations on page2
+      startBalloons();
+      startFloatingHearts();
+      startSlideshow();
+      resetTypingEffect();
+      confettiBlast();
+      schedulePopup();
+      
+      // Ensure music is playing (if not already)
+      if (!bgMusic || !bgMusic.src) {
+        initAndPlayMusic();
+      } else if (bgMusic && !musicPlaying) {
+        bgMusic.play().then(() => {
+          musicPlaying = true;
+          musicToggle.innerHTML = "🔊";
+        }).catch(() => {});
+      }
+      
+      // Add click surprise listener on page2
+      document.getElementById('page2').addEventListener('click', createClickSurprise);
+      
+    }, 700);
+  });
+
+  // Replay button - restarts slideshow, typing, and bursts confetti
+  replayBtn.addEventListener('click', () => {
+    restartSlideshow();
+    confettiBlast();
+    for (let i = 0; i < 50; i++) {
+      const heartFly = document.createElement('div');
+      heartFly.innerHTML = '🎈✨💖';
+      heartFly.style.position = 'fixed';
+      heartFly.style.left = Math.random() * window.innerWidth + 'px';
+      heartFly.style.top = Math.random() * window.innerHeight + 'px';
+      heartFly.style.fontSize = '2rem';
+      heartFly.style.pointerEvents = 'none';
+      heartFly.style.opacity = '0.9';
+      heartFly.style.transition = 'all 1s';
+      document.body.appendChild(heartFly);
+      setTimeout(() => heartFly.remove(), 1000);
+    }
+  });
+
+  // Start music automatically when page loads
+  window.addEventListener('load', () => {
+    initAndPlayMusic();
+    candle.classList.remove('blow-out');
+  });
+  
+  // Also try to play music on first user interaction (if autoplay blocked)
+  document.body.addEventListener('click', function initAudio() {
+    if (bgMusic && bgMusic.src && !musicPlaying) {
+      bgMusic.play().then(() => {
+        musicPlaying = true;
+        musicToggle.innerHTML = "🔊";
+      }).catch(() => {});
+    }
+  }, { once: true });
+</script>
+</body>
+</html>
